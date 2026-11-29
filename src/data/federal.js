@@ -170,7 +170,7 @@ export const FED = [
  fr:["Quelles sont les trois grandes régions naturelles de la Suisse ?","Jura, Plateau, Alpes","Jura, Tessin, Engadine","Plateau, Seeland, Oberland","Alpes, Préalpes, plaine","La majorité de la population vit sur le Plateau."],
  it:["Quali sono le tre grandi regioni naturali della Svizzera?","Giura, Altopiano, Alpi","Giura, Ticino, Engadina","Altopiano, Seeland, Oberland","Alpi, Prealpi, pianura","La maggior parte della popolazione vive sull'Altopiano."],
  en:["What are Switzerland's three main landscape regions?","Jura, Central Plateau, Alps","Jura, Ticino, Engadine","Central Plateau, Seeland, Oberland","Alps, Pre-Alps, lowlands","Most people live on the Central Plateau."]},
-{id:"g9",c:"geo",
+{id:"g9",c:"geo",src:"https://de.statista.com/statistik/daten/studie/216783/umfrage/groesste-staedte-in-der-schweiz",
  de:["Welche ist die grösste Stadt der Schweiz?","Zürich","Genf","Bern","Basel","Es folgen Genf und Basel. Bern ist die Bundesstadt, aber nicht die grösste Stadt."],
  fr:["Quelle est la plus grande ville de Suisse ?","Zurich","Genève","Berne","Bâle","Suivent Genève et Bâle. Berne est la ville fédérale, mais pas la plus grande."],
  it:["Qual è la città più grande della Svizzera?","Zurigo","Ginevra","Berna","Basilea","Seguono Ginevra e Basilea. Berna è la città federale, ma non la più grande."],
