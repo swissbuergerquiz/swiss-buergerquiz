@@ -1,5 +1,7 @@
-# Builds an installable Android test APK on every push (no Android Studio needed).
-# Download it from the run's "Artifacts" section and open it on an Android phone.
+# Builds an installable Android test app on every push (no Android Studio needed).
+# For pushes to main it also publishes the app on the repository's "Test version" release page,
+# so it can be downloaded directly on a phone:
+# https://github.com/swissbuergerquiz/swiss-buergerquiz/releases/download/test-build/Swiss-Buergerquiz-test.apk
 name: Android test build
 on:
   push:
@@ -7,13 +9,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -24,3 +28,14 @@ jobs:
         with:
           name: swiss-buergerquiz-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish test version for phone download
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Swiss-Buergerquiz-test.apk
+          gh release delete test-build --yes --cleanup-tag || true
+          gh release create test-build Swiss-Buergerquiz-test.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Test version (latest)" \
+            --notes "Android test version built from the latest change on main. Not for the Play Store: open this page on an Android phone, tap Swiss-Buergerquiz-test.apk and install it."
