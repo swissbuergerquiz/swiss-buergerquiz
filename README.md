@@ -67,18 +67,27 @@ A gamified practice quiz for the Swiss naturalisation test and interview, coveri
 
 ## Step 4 · Updating questions
 
-Questions are in three files in `src/data/`. In every question the first answer is the correct one; the app shuffles them.
+Questions live in `src/data/`. In every question the first answer is the correct one; the app shuffles them. Every hand-written question has a `src` link to the page that confirms it.
 
 | File | Contents |
 |---|---|
-| `federal.js` | 59 federal questions (politics, country & society, history) in DE/FR/IT/EN |
-| `cantons.js` | `CANTONS`: the facts table for all 26 cantons (capital, government, parliament, seats…). The app turns each row into 8 questions in every language. `CUSTOM`: 2–3 hand-written questions per canton. |
+| `federal.js`, `federal-extra.js` | 96 federal questions (politics, country & society, history) in DE/FR/IT/EN |
+| `cantons.js` | The facts table for all 26 cantons (capital, government, parliament, seats…). The app turns each row into 8 questions in every language. |
+| `cantons/XX.js` | One file per canton (XX = canton code) with 73–85 hand-written questions, so every canton has at least 80 in total |
+| `cantons/README.md` | Writing rules for new questions (format, languages, sources, what never to include) |
+| `cantons/FACT-CHECK.md` | The checklist used to fact-check every question |
 | `i18n.js` | All interface texts and the sentence templates for the generated canton questions |
+
+All questions were fact-checked against their sources in November 2026.
 
 **What to check, and when**
 - **Every December:** the Federal Assembly elects the Federal Council. The app avoids naming office holders, so nothing breaks, but you could add questions about the new Federal President.
 - **Before the 2027 National Council elections:** the seats per canton (`nr` in `cantons.js`) are recalculated from the population. Update them when the Federal Council publishes the new distribution.
 - **When a canton changes its government or parliament size** (rare): update `gov` or `parl`.
+- **Known upcoming changes:**
+  - Appenzell Ausserrhoden's new constitution takes effect on 1 January 2027: from then on the government, not the voters, elects the Landammann. Update the AR questions that mention the 1995 constitution (ar55–ar57, ar75).
+  - Aargau has proposed renaming offices (Landammann → Regierungspräsidium, Gemeindeammann → Gemeindepräsidium, Einwohnerrat → Gemeindeparlament). If voters approve it, update ag3, ag4, ag17, ag26 and the answers that mention the Landammann.
+  - Numbers marked "Stand 2026" (communes, population) should be refreshed every year or two.
 
 **Publishing an update**
 1. Edit the files, then run `node scripts/check-questions.mjs` to catch missing translations or duplicate answers.
