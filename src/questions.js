@@ -7,7 +7,7 @@ const pick = (arr, n) => shuffle(arr).slice(0, n);
 const FR_OF = { JU:"du Jura", VS:"du Valais", TI:"du Tessin", GR:"des Grisons", AG:"d'Argovie", UR:"d'Uri", OW:"d'Obwald",
   AR:"d'Appenzell Rhodes-Extérieures", AI:"d'Appenzell Rhodes-Intérieures", TG:"de Thurgovie" };
 const cName = (c, lang) => lang === "fr" ? (FR_OF[c.k] || "de " + c.n.fr) : c.n[lang];
-const fromTuple = (e, lang) => { const t = e[lang], en = e.en; return { id:e.id, cat:e.c || "canton", q:t[0], a:[t[1],t[2],t[3],t[4]], x:t[5], enQ:en[0], enX:en[5] }; };
+const fromTuple = (e, lang) => { const t = e[lang], en = e.en; return { id:e.id, cat:e.c || "canton", q:t[0], a:[t[1],t[2],t[3],t[4]], x:t[5], enQ:en[0], enX:en[5], seen:!!e.seen }; };
 const nearest = (pool, v, n) => pool.filter(p => p !== v).sort((a,b) => Math.abs(a-v) - Math.abs(b-v)).slice(0, n + 2);
 const PARL_NAMES = ["Kantonsrat","Landrat","Grosser Rat","Grand Conseil","Gran Consiglio","Parlement","Bürgerrat","Gemeinderat"];
 const LANG_SETS = [["de"],["fr"],["it"],["de","fr"],["de","it"],["fr","it"],["de","rm","it"],["de","rm"]];

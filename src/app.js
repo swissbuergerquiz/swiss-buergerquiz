@@ -182,6 +182,7 @@ function renderQ(){
   const q = G.pool[G.i]; G.answered = false; renderHUD(); renderTrack();
   $("stopName").textContent = G.stops[G.i]; $("qPos").textContent = `${G.i+1}/${G.pool.length}`;
   $("qTopic").textContent = lineName(q.cat); $("qTopic").style.color = `var(${LINE_COLOR[q.cat]})`;
+  $("qReal").hidden = !q.seen; $("qRealT").textContent = T().realQ;
   $("qText").textContent = q.q; $("qEn").textContent = S.enHelp ? q.enQ : ""; $("qEn").hidden = !S.enHelp;
   $("opts").innerHTML = "";
   shuffle(q.a).forEach((txt, k) => { const b = document.createElement("button"); b.className = "opt"; b.dataset.ok = txt === q.a[0] ? 1 : 0;
@@ -249,6 +250,7 @@ function startCards(){ C = { deck:shuffle(POOL), i:0, done:0 }; const t = T();
 function renderCard(){
   if (C.i >= C.deck.length) { C.i = 0; C.deck = shuffle(POOL); }
   const q = C.deck[C.i];
+  $("cReal").hidden = !q.seen; $("cRealT").textContent = T().realQ;
   $("cTopic").textContent = lineName(q.cat); $("cTopic").style.color = `var(${LINE_COLOR[q.cat]})`;
   $("cText").textContent = q.q; $("cEn").textContent = S.enHelp ? q.enQ : ""; $("cA").textContent = q.a[0]; $("cX").textContent = q.x;
   $("cXen").textContent = S.enHelp ? q.enX : "";
