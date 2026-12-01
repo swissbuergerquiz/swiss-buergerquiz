@@ -1,7 +1,5 @@
 // Builds the question pool for one language and canton: federal + generated canton facts + hand-written canton questions.
-import { FED as FED1 } from "./data/federal.js";
-import FED2 from "./data/federal-extra.js";
-const FED = [...FED1, ...FED2];
+import { ALL_FED as FED } from "./data/federal-all.js";
 import { CANTONS, CUSTOM } from "./data/cantons.js";
 import TXT from "./data/i18n.js";
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -9,7 +7,7 @@ const pick = (arr, n) => shuffle(arr).slice(0, n);
 const FR_OF = { JU:"du Jura", VS:"du Valais", TI:"du Tessin", GR:"des Grisons", AG:"d'Argovie", UR:"d'Uri", OW:"d'Obwald",
   AR:"d'Appenzell Rhodes-Extérieures", AI:"d'Appenzell Rhodes-Intérieures", TG:"de Thurgovie" };
 const cName = (c, lang) => lang === "fr" ? (FR_OF[c.k] || "de " + c.n.fr) : c.n[lang];
-const fromTuple = (e, lang) => { const t = e[lang], en = e.en; return { id:e.id, cat:e.c || "canton", q:t[0], a:[t[1],t[2],t[3],t[4]], x:t[5], enQ:en[0], enX:en[5] }; };
+const fromTuple = (e, lang) => { const t = e[lang], en = e.en; return { id:e.id, cat:e.c || "canton", q:t[0], a:[t[1],t[2],t[3],t[4]], x:t[5], enQ:en[0], enX:en[5], seen:!!e.seen }; };
 const nearest = (pool, v, n) => pool.filter(p => p !== v).sort((a,b) => Math.abs(a-v) - Math.abs(b-v)).slice(0, n + 2);
 const PARL_NAMES = ["Kantonsrat","Landrat","Grosser Rat","Grand Conseil","Gran Consiglio","Parlement","Bürgerrat","Gemeinderat"];
 const LANG_SETS = [["de"],["fr"],["it"],["de","fr"],["de","it"],["fr","it"],["de","rm","it"],["de","rm"]];
