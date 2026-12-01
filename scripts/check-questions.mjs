@@ -1,9 +1,9 @@
 // Checks questions for missing translations, duplicates and format errors.
 //   node scripts/check-questions.mjs          check everything
 //   node scripts/check-questions.mjs ZH       check one canton file only (src/data/cantons/ZH.js)
-//   node scripts/check-questions.mjs FED      check the federal questions only
-import { FED } from "../src/data/federal.js";
-import FED2 from "../src/data/federal-extra.js";
+//   node scripts/check-questions.mjs FED      check all federal questions
+//   node scripts/check-questions.mjs FED-history   check one federal file (base, extra, institutions, life, country, history)
+import { FEDERAL_FILES, ALL_FED } from "../src/data/federal-all.js";
 import { CANTONS } from "../src/data/cantons.js";
 import { buildPool } from "../src/questions.js";
 
@@ -36,11 +36,25 @@ function checkEntries(list, label, expectK) {
 
 const report = [];
 if (!arg || arg === "FED") {
-  const all = [...FED, ...FED2];
+  const all = ALL_FED;
   checkEntries(all, "FED");
   report.push(`federal: ${all.length} (pol ${all.filter(e => e.c === "pol").length}, geo ${all.filter(e => e.c === "geo").length}, hist ${all.filter(e => e.c === "hist").length})`);
+  for (const [name, list] of Object.entries(FEDERAL_FILES)) report.push(`  ${name}: ${list.length}`);
+} else if (arg.startsWith("FED-")) {
+  const name = arg.slice(4).toLowerCase(), list = FEDERAL_FILES[name];
+  if (!list) errs.push(`unknown federal file ${name}`);
+  else {
+    checkEntries(list, `FED-${name}`);
+    if (!["base", "extra"].includes(name)) list.forEach(e => { if (!e.src) errs.push(`FED-${name} ${e.id}: no src`); });
+    // ids and German texts must not clash with the other federal files
+    const others = Object.entries(FEDERAL_FILES).filter(([n]) => n !== name).flatMap(([, l]) => l);
+    const oid = new Set(others.map(e => e.id)), otx = new Set(others.map(e => String(e.de?.[0] || "").trim().toLowerCase()));
+    list.forEach(e => { if (oid.has(e.id)) errs.push(`FED-${name} ${e.id}: id already used in another federal file`);
+      if (otx.has(String(e.de?.[0] || "").trim().toLowerCase())) errs.push(`FED-${name} ${e.id}: same question text exists in another federal file`); });
+    report.push(`federal/${name}: ${list.length} (pol ${list.filter(e => e.c === "pol").length}, geo ${list.filter(e => e.c === "geo").length}, hist ${list.filter(e => e.c === "hist").length}), all federal: ${ALL_FED.length}`);
+  }
 }
-const cantons = !arg ? CANTONS.map(c => c.k) : arg === "FED" ? [] : [arg];
+const cantons = !arg ? CANTONS.map(c => c.k) : arg.startsWith("FED") ? [] : [arg];
 for (const k of cantons) {
   if (!CANTONS.find(c => c.k === k)) { errs.push(`unknown canton ${k}`); continue; }
   let list;
