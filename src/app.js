@@ -130,6 +130,7 @@ function renderHome(){
     if (cat === "canton") b.querySelector(".lnum").style.fontSize = "14px";
     b.querySelector("h3").textContent = t.lines[cat][0]; b.querySelector("small").textContent = `${sub} · ${t.nq(n)}`;
     b.onclick = () => start(cat); $("lines").appendChild(b); });
+  $("tReal").textContent = t.real[0]; $("tRealS").textContent = t.real[1](POOL.filter(q => q.seen).length);
   $("tMix").textContent = t.express[0]; $("tMixS").textContent = t.express[1];
   $("tCards").textContent = t.interview[0]; $("tCardsS").textContent = t.interview[1];
   const w = wrongIds().length; $("tWrong").textContent = t.wrong[0]; $("wrongCount").textContent = t.wrong[1](w); $("mWrong").disabled = !w;
@@ -149,7 +150,7 @@ function renderHome(){
 }
 const wrongIds = () => S.wrong.filter(id => POOL.some(q => q.id === id));
 $("mute").onclick = () => { S.muted = !S.muted; save(); renderHome(); };
-$("mMix").onclick = () => start("mix"); $("mWrong").onclick = () => start("wrong"); $("mCards").onclick = startCards;
+$("mReal").onclick = () => start("real"); $("mMix").onclick = () => start("mix"); $("mWrong").onclick = () => start("wrong"); $("mCards").onclick = startCards;
 $("sLang").onchange = e => { S.lang = e.target.value; save(); POOL = buildPool(); renderHome(); };
 $("sCanton").onchange = e => { S.canton = e.target.value; save(); POOL = buildPool(); renderHome(); };
 $("sEn").onclick = () => { S.enHelp = !S.enHelp; save(); renderHome(); };
@@ -159,6 +160,7 @@ let G = null;
 function start(mode){
   let pool;
   if (mode === "mix") pool = pick(POOL, 15);
+  else if (mode === "real") pool = pick(POOL.filter(q => q.seen), 15);
   else if (mode === "wrong") pool = pick(POOL.filter(q => S.wrong.includes(q.id)), 15);
   else pool = pick(POOL.filter(q => q.cat === mode), 12);
   const off = Math.floor(Math.random()*STOPS.length);
@@ -226,7 +228,7 @@ function finish(){
   }
   if (G.mode === "wrong" && wrongIds().length === 0 && S.hadWrong) award("clean", G.newB);
   save();
-  $("rLine").textContent = LINE_ORDER.includes(G.mode) ? lineName(G.mode) : G.mode === "mix" ? t.exLine : t.wrongLine;
+  $("rLine").textContent = LINE_ORDER.includes(G.mode) ? lineName(G.mode) : G.mode === "mix" ? t.exLine : G.mode === "real" ? t.real[0] : t.wrongLine;
   $("rStars").innerHTML = [1,2,3].map(i => ICON.star(i <= stars)).join("");
   [...$("rStars").children].forEach((s,i) => s.style.animationDelay = (i*.18) + "s");
   $("rTitle").textContent = G.lives === 0 ? t.rOver : t.rTitles[stars];
