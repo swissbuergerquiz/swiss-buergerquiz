@@ -5,7 +5,7 @@ export default [
  fr:["De quel canton le Jura s'est-il séparé avant de devenir canton en 1979 ?","Berne","Neuchâtel","Soleure","Bâle-Campagne","Le Jura est le plus jeune canton. Le peuple et les cantons ont approuvé sa création en 1978."],
  it:["Da quale Cantone si separò il Giura prima di diventare Cantone nel 1979?","Berna","Neuchâtel","Soletta","Basilea Campagna","Il Giura è il Cantone più giovane. Popolo e Cantoni ne approvarono la creazione nel 1978."],
  en:["Which canton did Jura separate from before becoming a canton in 1979?","Bern","Neuchâtel","Solothurn","Basel-Landschaft","Jura is the youngest canton. The people and cantons approved its creation in 1978."]},
-{id:"ju2",k:"JU",src:"https://www.bj.admin.ch/fr/resolution-de-la-question-jurassienne",
+{id:"ju2",k:"JU",src:"https://www.bj.admin.ch/fr/resolution-de-la-question-jurassienne",seen:"https://bwk.ch/wp-content/uploads/2025/12/EBT-Serie-26-2022-mit-Losung.pdf",
  de:["Welche Stadt kam am 1. Januar 2026 vom Kanton Bern zum Jura?","Moutier","Porrentruy","Saint-Imier","Delémont","Damit fand ein jahrzehntelanger Konflikt um die Zugehörigkeit der Stadt ein Ende."],
  fr:["Quelle ville a rejoint le Jura depuis le canton de Berne le 1er janvier 2026 ?","Moutier","Porrentruy","Saint-Imier","Delémont","Un conflit de plusieurs décennies sur l'appartenance de la ville a ainsi pris fin."],
  it:["Quale città è passata dal Cantone di Berna al Giura il 1° gennaio 2026?","Moutier","Porrentruy","Saint-Imier","Delémont","Si è così concluso un conflitto durato decenni sull'appartenenza della città."],
