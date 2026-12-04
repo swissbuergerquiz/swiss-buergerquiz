@@ -65,7 +65,7 @@ for (const k of cantons) {
   for (const l of ["de", "fr", "it"]) for (const q of buildPool(l, k).filter(q => q.cat === "canton"))
     if (q.a.length !== 4 || new Set(q.a).size !== 4) errs.push(`${k} ${l} ${q.id}: generated answers broken`);
   const total = buildPool("de", k).filter(q => q.cat === "canton").length;
-  report.push(`${k}: ${n} hand-written + ${total - n} generated = ${total}${total < 80 ? "  (below 80)" : ""}`);
+  report.push(`${k}: ${n} hand-written + ${total - n} generated = ${total}, ${list.filter(e => e.seen).length} asked in real tests${total < 80 ? "  (below 80)" : ""}`);
 }
 
 console.log(report.join("\n"));
