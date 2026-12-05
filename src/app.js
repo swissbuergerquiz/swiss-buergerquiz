@@ -6,16 +6,19 @@ import { SplashScreen } from "@capacitor/splash-screen";
 import { StatusBar, Style } from "@capacitor/status-bar";
 import { CANTONS } from "./data/cantons.js";
 import TXT, { LANGS } from "./data/i18n.js";
-import { buildPool as build } from "./questions.js";
+import { buildPool as build, freeIds } from "./questions.js";
+import * as Pay from "./purchase.js";
 
 const $ = id => document.getElementById(id);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (arr, n) => shuffle(arr).slice(0, n);
 const NATIVE = Capacitor.isNativePlatform();
+// The Android test app (built by GitHub) gets a button to unlock without buying. Never set in store builds.
+const TEST = typeof __TEST_BUILD__ !== "undefined" && __TEST_BUILD__;
 
 // ---------- state ----------
 let S = { xp:0, best:{}, wrong:[], badges:[], cards:0, lines:[], muted:false, hadWrong:false,
-          dayStreak:0, lastDay:"", reminder:{on:false,time:"19:00"}, lang:"", canton:"", enHelp:true };
+          dayStreak:0, lastDay:"", reminder:{on:false,time:"19:00"}, lang:"", canton:"", enHelp:true, pro:false };
 async function load(){
   let raw = null;
   try { raw = (await Preferences.get({ key:"sbq" })).value; } catch(e){}
@@ -30,8 +33,11 @@ function save(){
 const T = () => TXT[S.lang] || TXT.de;
 const canton = () => CANTONS.find(c => c.k === S.canton);
 
-let POOL = [];
-const buildPool = () => build(S.lang, S.canton);
+let POOL = [], FREE = new Set();
+const buildPool = () => { FREE = freeIds(S.canton); return build(S.lang, S.canton); };
+// Without the full version only the 20 free questions can be played.
+const avail = () => S.pro ? POOL : POOL.filter(q => FREE.has(q.id));
+const LOCKED_MODES = ["pol","geo","hist","canton","mix","real"];
 
 // ---------- feedback: sound, haptics, confetti ----------
 let ac = null;
@@ -81,10 +87,12 @@ const ICON = {
   on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
   off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
   medal:t => `<svg viewBox="0 0 40 40"><path d="M12 2h6l3 10h-6zM28 2h-6l-3 10h6z" fill="var(--l3)"/><circle cx="20" cy="25" r="13" fill="var(--gold)"/><circle cx="20" cy="25" r="9.5" fill="none" stroke="var(--card)" stroke-width="1.5" opacity=".7"/><text x="20" y="30" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="13" fill="#1a1300">${t}</text></svg>`,
-  flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>'
+  flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-width="2"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>'
 };
 
-function show(id){ ["onb","home","play","result","cards"].forEach(s => $(s).hidden = s !== id); window.scrollTo(0,0); }
+function show(id){ ["onb","home","play","result","cards","pay"].forEach(s => $(s).hidden = s !== id); window.scrollTo(0,0); }
 const lineName = cat => cat === "canton" ? `${T().lines.canton[0]} · ${canton().n[S.lang]}` : T().lines[cat][0];
 
 // ---------- daily streak ----------
@@ -126,10 +134,17 @@ function renderHome(){
   LINE_ORDER.forEach((cat, i) => { const b = document.createElement("button"); b.className = "linecard"; b.style.setProperty("--lc", `var(${LINE_COLOR[cat]})`);
     const n = POOL.filter(q => q.cat === cat).length, st = S.best[`${cat}${cat==="canton"?"-"+S.canton:""}`] || 0;
     const sub = cat === "canton" ? c.n[S.lang] : t.lines[cat][1];
-    b.innerHTML = `<div class="lnum">${cat==="canton"?c.k:i+1}</div><h3></h3><small></small><div class="stars">${[1,2,3].map(k => ICON.star(k <= st)).join("")}</div>`;
+    b.innerHTML = `<div class="lnum">${cat==="canton"?c.k:i+1}</div><h3></h3><small></small>` +
+      (S.pro ? `<div class="stars">${[1,2,3].map(k => ICON.star(k <= st)).join("")}</div>` : `<span class="lock">${ICON.lock}${t.pay.locked}</span>`);
     if (cat === "canton") b.querySelector(".lnum").style.fontSize = "14px";
     b.querySelector("h3").textContent = t.lines[cat][0]; b.querySelector("small").textContent = `${sub} · ${t.nq(n)}`;
     b.onclick = () => start(cat); $("lines").appendChild(b); });
+  $("upsell").hidden = S.pro; $("upT").textContent = t.pay.banner(POOL.length); $("upB").textContent = t.pay.open;
+  $("mFree").hidden = S.pro; $("tFree").textContent = t.pay.free[0]; $("tFreeS").textContent = t.pay.free[1];
+  ["mReal","mMix"].forEach(id => { const el = $(id).querySelector(".lock"); if (S.pro) el && el.remove();
+    else if (!el) $(id).insertAdjacentHTML("beforeend", `<span class="lock">${ICON.lock}</span>`); });
+  $("proT").textContent = t.pay.owned; $("proP").textContent = S.pro ? t.pay.ownedP : `${FREE.size} / ${t.nq(POOL.length)}`;
+  $("proB").hidden = S.pro && !TEST; $("proB").textContent = S.pro ? t.pay.testLock : t.pay.open;
   $("tReal").textContent = t.real[0]; $("tRealS").textContent = t.real[1](POOL.filter(q => q.seen).length);
   $("tMix").textContent = t.express[0]; $("tMixS").textContent = t.express[1];
   $("tCards").textContent = t.interview[0]; $("tCardsS").textContent = t.interview[1];
@@ -148,8 +163,10 @@ function renderHome(){
   $("hNote").textContent = t.note;
   renderReminder();
 }
-const wrongIds = () => S.wrong.filter(id => POOL.some(q => q.id === id));
+const wrongIds = () => S.wrong.filter(id => avail().some(q => q.id === id));
 $("mute").onclick = () => { S.muted = !S.muted; save(); renderHome(); };
+$("mFree").onclick = () => start("free"); $("upB").onclick = () => openPay();
+$("proB").onclick = () => { if (S.pro) { S.pro = false; save(); renderHome(); } else openPay(); };
 $("mReal").onclick = () => start("real"); $("mMix").onclick = () => start("mix"); $("mWrong").onclick = () => start("wrong"); $("mCards").onclick = startCards;
 $("sLang").onchange = e => { S.lang = e.target.value; save(); POOL = buildPool(); renderHome(); };
 $("sCanton").onchange = e => { S.canton = e.target.value; save(); POOL = buildPool(); renderHome(); };
@@ -158,10 +175,12 @@ $("sEn").onclick = () => { S.enHelp = !S.enHelp; save(); renderHome(); };
 // ---------- game ----------
 let G = null;
 function start(mode){
+  if (!S.pro && LOCKED_MODES.includes(mode)) return openPay();
   let pool;
-  if (mode === "mix") pool = pick(POOL, 15);
+  if (mode === "free") pool = shuffle(avail());
+  else if (mode === "mix") pool = pick(POOL, 15);
   else if (mode === "real") pool = pick(POOL.filter(q => q.seen), 15);
-  else if (mode === "wrong") pool = pick(POOL.filter(q => S.wrong.includes(q.id)), 15);
+  else if (mode === "wrong") pool = pick(avail().filter(q => S.wrong.includes(q.id)), 15);
   else pool = pick(POOL.filter(q => q.cat === mode), 12);
   const off = Math.floor(Math.random()*STOPS.length);
   G = { mode, pool, i:0, lives:3, streak:0, bestStreak:0, xp:0, right:0, marks:[], stops:pool.map((_,i) => STOPS[(off+i)%STOPS.length]), answered:false, newB:[] };
@@ -228,7 +247,8 @@ function finish(){
   }
   if (G.mode === "wrong" && wrongIds().length === 0 && S.hadWrong) award("clean", G.newB);
   save();
-  $("rLine").textContent = LINE_ORDER.includes(G.mode) ? lineName(G.mode) : G.mode === "mix" ? t.exLine : G.mode === "real" ? t.real[0] : t.wrongLine;
+  $("rLine").textContent = LINE_ORDER.includes(G.mode) ? lineName(G.mode) : G.mode === "mix" ? t.exLine : G.mode === "real" ? t.real[0] : G.mode === "free" ? t.pay.free[0] : t.wrongLine;
+  $("rUnlock").hidden = S.pro; $("rUnlock").textContent = t.pay.more(POOL.length);
   $("rStars").innerHTML = [1,2,3].map(i => ICON.star(i <= stars)).join("");
   [...$("rStars").children].forEach((s,i) => s.style.animationDelay = (i*.18) + "s");
   $("rTitle").textContent = G.lives === 0 ? t.rOver : t.rTitles[stars];
@@ -242,15 +262,16 @@ function finish(){
 }
 $("again").onclick = () => start(G.mode === "wrong" && !wrongIds().length ? "mix" : G.mode);
 $("home2").onclick = () => { renderHome(); show("home"); };
+$("rUnlock").onclick = () => openPay();
 
 // ---------- interview cards ----------
 let C = null;
-function startCards(){ C = { deck:shuffle(POOL), i:0, done:0 }; const t = T();
+function startCards(){ C = { deck:shuffle(avail()), i:0, done:0 }; const t = T();
   $("cTitle").textContent = t.interview[0]; $("cSay").textContent = t.sayAloud; $("cAnsT").textContent = t.answer;
   $("reveal").textContent = t.reveal; $("gNo").textContent = t.againCard; $("gYes").textContent = t.knew;
   show("cards"); renderCard(); }
 function renderCard(){
-  if (C.i >= C.deck.length) { C.i = 0; C.deck = shuffle(POOL); }
+  if (C.i >= C.deck.length) { C.i = 0; C.deck = shuffle(avail()); }
   const q = C.deck[C.i];
   $("cReal").hidden = !q.seen; $("cRealT").textContent = T().realQ;
   $("cTopic").textContent = lineName(q.cat); $("cTopic").style.color = `var(${LINE_COLOR[q.cat]})`;
@@ -276,6 +297,33 @@ addEventListener("keydown", e => {
     else if (G.answered && e.key === "Enter" && document.activeElement !== $("next")) $("next").click();
   } else if (!$("cards").hidden && e.key === " " && !$("reveal").hidden) { e.preventDefault(); $("reveal").click(); }
 });
+
+// ---------- unlock (one-time purchase) ----------
+function openPay(){ Pay.state.msg = ""; renderPay(); show("pay"); }
+function renderPay(){
+  const t = T(), p = t.pay, st = Pay.state;
+  $("pSub").textContent = t.sub; $("pTitle").textContent = p.title; $("pLead").textContent = p.lead;
+  $("pPts").innerHTML = p.pts(POOL.length).map(x => `<li>${ICON.check}<span></span></li>`).join("");
+  [...$("pPts").children].forEach((li, i) => li.lastChild.textContent = p.pts(POOL.length)[i]);
+  $("pBuy").textContent = st.status === "loading" ? p.loading : p.buy(st.price);
+  $("pBuy").disabled = st.busy || st.status !== "ready";
+  $("pMsg").textContent = st.msg ? p[st.msg] || "" : st.status === "off" ? p.noStore : "";
+  $("pRestore").textContent = p.restore; $("pRestore").disabled = st.busy; $("pRestore").hidden = st.status === "off";
+  $("pTest").hidden = !TEST; $("pTest").textContent = p.testUnlock;
+  $("quit3").setAttribute("aria-label", p.close);
+}
+function unlocked(){
+  S.pro = true; save(); renderHome(); show("home");
+  sWin(); buzz("win"); confetti(140, .3); popText(T().pay.thanks);
+}
+$("pBuy").onclick = () => Pay.buy();
+$("pRestore").onclick = () => Pay.restore();
+$("pTest").onclick = unlocked;
+$("quit3").onclick = () => { renderHome(); show("home"); };
+function onStore(st){
+  if (st.owned && !S.pro) { if (!$("pay").hidden) unlocked(); else { S.pro = true; save(); if (!$("home").hidden) renderHome(); } return; }
+  if (!$("pay").hidden) renderPay();
+}
 
 // ---------- daily reminder (native only) ----------
 const REM_ID = 1;
@@ -310,6 +358,7 @@ async function boot(){
   if (!S.lang) S.lang = guessLang();
   if (S.canton && canton()) { POOL = buildPool(); renderHome(); show("home"); }
   else { renderOnb(); show("onb"); }
+  Pay.initStore(onStore);
   if (NATIVE) {
     StatusBar.setStyle({ style:Style.Default }).catch(()=>{});
     if (S.reminder.on) scheduleReminder();

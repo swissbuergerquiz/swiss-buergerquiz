@@ -34,6 +34,15 @@ function templateQs(c, lang){
   add("langs", t.langs, te.langs, ln(c.langs, lang), ln(c.langs, "en"), wrongSets.map(s => ln(s, lang)));
   return out;
 }
+// The free sample: always the same 20 questions for a canton. The 8 basic canton facts,
+// plus 12 federal questions (4 politics, 4 country, 4 history), preferring ones asked in real tests.
+const FREE_FED = ["pol","geo","hist"].flatMap(c => {
+  const inCat = FED.filter(e => e.c === c);
+  return [...inCat.filter(e => e.seen), ...inCat.filter(e => !e.seen)].slice(0, 4).map(e => e.id);
+});
+const FREE_CANTON = ["cap","gov","parlN","parlS","join","nr","sr","langs"];
+export const freeIds = k => new Set([...FREE_FED, ...FREE_CANTON.map(s => `${k}-${s}`)]);
+
 export function buildPool(lang, k){
   const c = CANTONS.find(x => x.k === k);
   const fed = FED.map(e => fromTuple(e, lang));

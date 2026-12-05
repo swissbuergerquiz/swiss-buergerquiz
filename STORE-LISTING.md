@@ -40,6 +40,9 @@ MOTIVATION
 • Abzeichen und Ränge von «Gast» bis «Eidgenoss:in»
 • Tagesserie mit optionaler täglicher Erinnerung
 
+GRATIS TESTEN, EINMAL KAUFEN
+20 Probefragen sind gratis. Mit einem einmaligen In-App-Kauf schaltest du alle Fragen, alle Linien und alle 26 Kantone frei. Kein Abo.
+
 PRIVAT UND OFFLINE
 Kein Konto, keine Werbung, kein Tracking. Funktioniert ohne Internet. Dein Fortschritt bleibt auf deinem Gerät.
 
@@ -66,6 +69,9 @@ MOTIVATION
 • XP, multiplicateur de série et étoiles par ligne
 • Badges et rangs, d'« Invité·e » à « Confédéré·e »
 • Série quotidienne avec rappel facultatif
+
+ESSAI GRATUIT, ACHAT UNIQUE
+20 questions d'essai sont gratuites. Un achat intégré unique débloque toutes les questions, toutes les lignes et les 26 cantons. Pas d'abonnement.
 
 PRIVÉ ET HORS LIGNE
 Pas de compte, pas de publicité, pas de suivi. Fonctionne sans internet. Ta progression reste sur ton appareil.
@@ -94,6 +100,9 @@ MOTIVAZIONE
 • Distintivi e gradi, da «Ospite» a «Confederato»
 • Serie giornaliera con promemoria facoltativo
 
+PROVA GRATIS, ACQUISTO UNICO
+20 domande di prova sono gratuite. Con un unico acquisto in-app sblocchi tutte le domande, tutte le linee e tutti i 26 Cantoni. Nessun abbonamento.
+
 PRIVATA E OFFLINE
 Nessun account, nessuna pubblicità, nessun tracciamento. Funziona senza internet. I tuoi progressi restano sul dispositivo.
 
@@ -108,6 +117,7 @@ Practise for Swiss citizenship in a fun way, whichever canton you live in. Depen
 • Over 2,000 fact-checked questions: at least 80 for each of the 26 cantons and over 400 federal ones, many from real tests
 • An express round, interview training and a mistakes mode
 • XP, streaks, stars, badges and ranks, plus an optional daily reminder
+• Try 20 questions free; a one-time in-app purchase unlocks everything (no subscription)
 • No account, no ads, no tracking, works offline
 
 Unofficial study aid, not affiliated with any federal, cantonal or communal authority. Sources: admin.ch, ch.ch, parlament.ch and cantonal websites.
@@ -129,6 +139,13 @@ Answer "None" to every content question → 4+ (Apple) / Everyone (Google)
 ## Privacy answers
 - Apple App Privacy: **Data Not Collected**
 - Google Data Safety: **No data collected, no data shared**. Users can delete their data by uninstalling the app.
+- The purchase is handled entirely by Google Play / the App Store. The app has no server and only stores "unlocked: yes" on the device, so these answers stay the same.
+
+## In-app product (same in both stores)
+- Product ID: `full_access` · type: one-time / non-consumable
+- Name: DE *Vollversion* · FR *Version complète* · IT *Versione completa*
+- Description: DE *Alle Fragen, alle Linien und alle 26 Kantone* · FR *Toutes les questions, toutes les lignes et les 26 cantons* · IT *Tutte le domande, tutte le linee e tutti i 26 Cantoni*
+- Suggested price: CHF 6.90
 
 ## Review notes (Apple "Notes for reviewer")
-The app is a self-contained offline quiz with no login. On first launch, choose a language and a canton, then tap any line on the home screen to start a round. The daily reminder toggle in Settings schedules a local notification only. It is an unofficial study aid; the in-app "About & privacy" section states that it is not affiliated with any authority and lists the public sources.
+The app is a self-contained offline quiz with no login. On first launch, choose a language and a canton, then tap any line on the home screen to start a round. The daily reminder toggle in Settings schedules a local notification only. 20 sample questions are free; everything else is unlocked by the one-time in-app purchase *full_access* (tap any line or "Alles freischalten" to see the purchase screen, which also has "Kauf wiederherstellen" to restore it). It is an unofficial study aid; the in-app "About & privacy" section states that it is not affiliated with any authority and lists the public sources.

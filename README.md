@@ -44,6 +44,11 @@ A gamified practice quiz for the Swiss naturalisation test and interview, coveri
 5. Complete **App content**: privacy policy URL, Ads = No, App access = no login needed, Content rating questionnaire, Target audience 18+, Data safety = no data collected (see `STORE-LISTING.md`), Government apps = **No**. Because the app covers government topics, Google requires the non-affiliation disclaimer and source links in the description; they're already in the listing text.
 6. **Store listing:** texts from `STORE-LISTING.md`, the icon from `assets/icon-only.png` (resize to 512 px), a 1024×500 feature graphic and at least 2 phone screenshots.
 7. **Testing → Closed testing:** upload the `.aab`, add your 12+ testers, wait 14 days, then **Apply for production**. Review usually takes a few days.
+8. **Set up the paid unlock** (the app is a free download; 20 questions are free, the rest is unlocked by one in-app purchase):
+   - **Setup → Payments profile:** create a merchant profile with your bank account so Google can pay you. Google keeps 15% of sales (on your first USD 1 million a year).
+   - The product can only be created after a build containing the purchase code has been uploaded (step 7 does that).
+   - **Monetize with Play → Products → One-time products → Create:** product ID **`full_access`** (must match exactly), name and description from `STORE-LISTING.md`, price e.g. CHF 6.90 (Google suggests prices for other countries), then **Activate**.
+   - **Setup → License testing:** add your own Google account and your testers' emails. Their purchases are free test purchases. Test with the app installed from the closed-test Play Store link. The GitHub test app can't buy; it has a "Testversion: ohne Kauf freischalten" button instead.
 
 ## Step 3 · Apple App Store
 
@@ -60,8 +65,14 @@ A gamified practice quiz for the Swiss naturalisation test and interview, coveri
 6. In App Store Connect fill in:
    - texts, keywords and review notes from `STORE-LISTING.md`
    - screenshots for 6.9" iPhone (1320×2868) and 13" iPad (2064×2752). Take them in the Xcode simulator with ⌘S.
-   - privacy policy URL, App Privacy = *Data Not Collected*, age rating, price Free
-7. Select the uploaded build, then **Add for Review → Submit**. Reviews usually take 1–3 days.
+   - privacy policy URL, App Privacy = *Data Not Collected*, age rating, price Free (the unlock is the in-app purchase)
+7. **Set up the paid unlock** before you submit:
+   - **Business → Agreements:** accept the *Paid Apps* agreement and add bank and tax details. Purchases don't work until it is active.
+   - Enrol in the **App Store Small Business Program** (developer.apple.com/app-store/small-business-program) so Apple keeps 15% instead of 30%.
+   - In your app: **Monetization → In-App Purchases → +** → type **Non-Consumable**, product ID **`full_access`**, price e.g. CHF 6.90, display name and description in German, French and Italian (from `STORE-LISTING.md`), and a screenshot of the unlock screen for the reviewer.
+   - To test, create a tester under **Users and Access → Sandbox** and sign in with it on your iPhone (Settings → App Store → Sandbox Account).
+   - A first in-app purchase must be submitted together with an app version: on the version page, add `full_access` under **In-App Purchases**.
+8. Select the uploaded build, then **Add for Review → Submit**. Reviews usually take 1–3 days.
 
 **Avoiding rejection.** Apple sometimes rejects apps that look like a website in a wrapper (guideline 4.2). This app has offline play, native storage, haptics and local notifications, which helps. If Apple still asks for more native value, reply in Resolution Center describing those features. Never claim to be official: the in-app disclaimer and listing text already handle this, and don't use a cantonal coat of arms or the Swiss cross as the icon; Swiss law protects them.
 
@@ -122,3 +133,4 @@ All questions were fact-checked against their sources in November and December 2
 | Apple Developer Program | USD 99 per year |
 | Mac, if you don't have one | Borrow / rent a cloud Mac / Codemagic free tier |
 | Hosting the privacy policy (GitHub Pages) | Free |
+| Store commission on the unlock | 15% (Google automatically; Apple after joining the Small Business Program) |
