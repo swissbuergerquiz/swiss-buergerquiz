@@ -201,6 +201,26 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--sunk);borde
 .sub-en{color:var(--muted);font-size:14px;font-style:italic}
 .fb .sub-en{margin-top:4px}
 .ctag{font-family:var(--f-mono);font-size:12px;background:var(--sunk);border-radius:6px;padding:2px 6px;margin-left:6px;color:var(--muted)}
+
+/* free version and unlock */
+.upsell{background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.upsell p{margin:0;font-size:15px}
+.lock{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.lock svg{width:14px;height:14px}
+.mode .lock{margin-left:auto;flex:none}
+.mode>span:nth-child(2){flex:1 1 auto;min-width:0}
+.paycard{background:var(--card);border-radius:22px;padding:24px 20px;border:2px solid var(--rule);display:flex;flex-direction:column;gap:16px}
+.paycard h2{font-size:28px;font-weight:800}
+.paycard .lead{margin:-6px 0 0;color:var(--muted)}
+.pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pts li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.pts svg{flex:none;width:22px;height:22px;color:var(--tram);margin-top:1px}
+.btn[disabled]{opacity:.55;cursor:default;transform:none}
+.linkbtn{background:none;border:none;color:var(--tram);font-weight:600;padding:6px;align-self:center;text-decoration:underline;text-underline-offset:3px}
+.pmsg{margin:0;font-size:14px;color:var(--muted);text-align:center}
+.pmsg:empty{display:none}
+.btn.small{padding:8px 12px;font-size:14px;flex:none}
+.setrow>div{min-width:0}
 </style>
 </head>
 <body>
@@ -233,6 +253,12 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--sunk);borde
     <div class="note" id="lvlNext"></div>
   </div>
 
+  <div class="upsell" id="upsell" hidden><p id="upT"></p><button class="btn" id="upB"></button></div>
+
+  <div class="modes">
+    <button class="mode" id="mFree" hidden><span class="ic" style="color:var(--gold)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg></span><span><b id="tFree"></b><span id="tFreeS"></span></span></button>
+  </div>
+
   <div class="eyebrow" id="tChoose"></div>
   <div class="lines" id="lines"></div>
 
@@ -253,6 +279,10 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--sunk);borde
     <div class="setrow">
       <div><b id="sEnT"></b><span id="sEnP"></span></div>
       <button class="switch" id="sEn" role="switch" aria-checked="true"></button>
+    </div>
+    <div class="setrow" id="proRow">
+      <div><b id="proT"></b><span id="proP"></span></div>
+      <button class="btn ghost small" id="proB"></button>
     </div>
     <div class="setrow" id="remRow" hidden>
       <div><b id="remT"></b><span id="remNote"></span></div>
@@ -308,6 +338,22 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--sunk);borde
     <div class="newb" id="rBadges"></div>
   </div>
   <div class="row"><button class="btn" id="again"></button><button class="btn ghost" id="home2"></button></div>
+  <button class="btn ghost" id="rUnlock" hidden></button>
+</section>
+
+<!-- UNLOCK -->
+<section id="pay" class="wrap" hidden>
+  <div class="hud"><button class="iconbtn" id="quit3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span></span></div>
+  <div class="paycard">
+    <div class="brand"><div class="brand-mark">S</div><div><h1>Swiss Bürgerquiz</h1><div class="eyebrow" id="pSub"></div></div></div>
+    <h2 id="pTitle"></h2>
+    <p class="lead" id="pLead"></p>
+    <ul class="pts" id="pPts"></ul>
+    <button class="btn" id="pBuy"></button>
+    <p class="pmsg" id="pMsg" role="status"></p>
+    <button class="linkbtn" id="pRestore"></button>
+    <button class="btn ghost" id="pTest" hidden></button>
+  </div>
 </section>
 
 <!-- CARDS -->
